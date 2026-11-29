@@ -91,6 +91,8 @@ class ProfileBody extends StatelessWidget {
           ProfileStats(),
           SizedBox(height: 24),
           MyRatingsEntry(), // 「내가 등록한 평점」 진입 행
+          SizedBox(height: 12),
+          MyFavoritesEntry(), // 「내 즐겨찾기」 진입 행 (평점 행 아래)
           SizedBox(height: 32),
           Align(alignment: Alignment.centerLeft, child: FavoriteGenres()),
         ],
@@ -104,6 +106,25 @@ class MyRatingsEntry extends StatelessWidget {
   const MyRatingsEntry({super.key});
 
   @override
+  Widget build(BuildContext context) =>
+      _EntryRow(title: '내가 등록한 평점', onTap: () => context.push('/my/ratings'));
+}
+
+/// 마이페이지 → 내 즐겨찾기 진입 행
+class MyFavoritesEntry extends StatelessWidget {
+  const MyFavoritesEntry({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      _EntryRow(title: '내 즐겨찾기', onTap: () => context.push('/my/favorites'));
+}
+
+class _EntryRow extends StatelessWidget {
+  const _EntryRow({required this.title, required this.onTap});
+  final String title;
+  final VoidCallback onTap;
+
+  @override
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.white,
@@ -113,22 +134,26 @@ class MyRatingsEntry extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push('/my/ratings'),
-        child: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
           child: Row(
             children: [
               Expanded(
                 child: Text(
-                  '내가 등록한 평점',
-                  style: TextStyle(
+                  title,
+                  style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     color: AppColors.black,
                   ),
                 ),
               ),
-              Icon(Icons.chevron_right, size: 28, color: AppColors.violet),
+              const Icon(
+                Icons.chevron_right,
+                size: 28,
+                color: AppColors.violet,
+              ),
             ],
           ),
         ),

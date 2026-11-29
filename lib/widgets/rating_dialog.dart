@@ -10,17 +10,23 @@ import 'movielog_button.dart';
 /// 별점 + 코멘트 입력 Dialog
 /// - 저장 로직은 [onSubmit]으로 받아 Dialog 안에서 실행 (저장 중 상태를 Dialog가 관리)
 /// - 반환값: onSubmit 성공 = true, 취소 = false (onSubmit 호출 안 함)
+/// - [showAddToFavorite]: "즐겨찾기에도 추가" 체크박스 (기본 숨김: 평점 수정에서도 같은 Dialog를 씀)
+///   체크박스가 보이지 않으면 onSubmit의 addToFavorites는 항상 false
+/// - onSubmit이 예외를 던지면 Dialog를 연 채 입력을 유지하고 이유를 Dialog 안에 표시
 class RatingDialog extends StatefulWidget {
   const RatingDialog({
     super.key,
     this.initialScore = 0,
     this.initialComment,
+    this.showAddToFavorite = false,
     required this.onSubmit,
   });
 
   final int initialScore;
   final String? initialComment;
-  final Future<void> Function(int score, String? comment) onSubmit;
+  final bool showAddToFavorite;
+  final Future<void> Function(int score, String? comment, bool addToFavorites)
+  onSubmit;
 
   @override
   State<RatingDialog> createState() => _RatingDialogState();
@@ -32,6 +38,7 @@ class _RatingDialogState extends State<RatingDialog> {
     text: widget.initialComment ?? '',
   );
   bool _isSubmitting = false;
+  bool _addToFavorites = false;
   String? _errorText;
 
   @override
@@ -101,6 +108,22 @@ class _RatingDialogState extends State<RatingDialog> {
                     focusedBorder: _border(AppColors.violet),
                   ),
                 ),
+                if (widget.showAddToFavorite)
+                  CheckboxListTile(
+                    value: _addToFavorites,
+                    onChanged: _isSubmitting
+                        ? null
+                        : (value) =>
+                              setState(() => _addToFavorites = value ?? false),
+                    title: const Text(
+                      '즐겨찾기에도 추가',
+                      style: TextStyle(fontSize: 16, color: AppColors.black),
+                    ),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    activeColor: AppColors.violet,
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                  ),
                 if (_errorText != null) ...[
                   const SizedBox(height: 8),
                   Text(
@@ -165,7 +188,11 @@ class _RatingDialogState extends State<RatingDialog> {
       return;
     }
     try {
-      await widget.onSubmit(_score, trimmed.isEmpty ? null : trimmed);
+      await widget.onSubmit(
+        _score,
+        trimmed.isEmpty ? null : trimmed,
+        widget.showAddToFavorite && _addToFavorites,
+      );
       if (!mounted) return;
       Navigator.pop(context, true);
     } catch (error) {

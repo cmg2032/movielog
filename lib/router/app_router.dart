@@ -2,13 +2,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../core/session/session_guard.dart';
 import '../data/services/auth_api_service.dart';
+import '../data/services/favorite_api_service.dart';
 import '../data/services/member_api_service.dart';
 import '../data/services/member_check_service.dart';
 import '../data/services/rating_api_service.dart';
 import '../data/services/tmdb_movie_service.dart';
 import '../models/tmdb_movie_dto.dart';
 import '../screens/edit_profile_screen.dart';
+import '../screens/favorites_screen.dart';
+import '../screens/movie_search_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/main_screen.dart';
@@ -20,10 +24,12 @@ import '../screens/register_screen.dart';
 import '../screens/splash_screen.dart';
 import '../widgets/movielog_button.dart';
 import '../view_models/movie_home_view_model.dart';
-import '../view_models/movie_list_view_model.dart';
+import '../view_models/favorites_view_model.dart';
+import '../view_models/paged_movies_view_model.dart';
 import '../view_models/my_ratings_view_model.dart';
 import '../view_models/auth_view_model.dart';
 import '../view_models/edit_profile_view_model.dart';
+import '../view_models/favorite_detail_view_model.dart';
 import '../view_models/sign_up_view_model.dart';
 
 /// 세션 상태에 맞게 이동할 경로를 정함 (null이면 그대로)
@@ -122,11 +128,11 @@ class AppRouter {
                   final genreIds = parseGenreIds(
                     state.uri.queryParameters['genres'],
                   );
-                  return ChangeNotifierProvider<MovieListViewModel>(
-                    create: (context) => MovieListViewModel(
+                  return ChangeNotifierProvider<PagedMoviesViewModel>(
+                    create: (context) => PagedMoviesViewModel(
                       context.read<TmdbMovieService>(),
-                      initialGenreIds: genreIds,
-                    )..loadInitial(),
+                      genreIds: genreIds,
+                    )..loadInitial(withGenres: true),
                     child: MovieListScreen(genreIds: genreIds),
                   );
                 },
@@ -174,6 +180,30 @@ class AppRouter {
                       );
                     },
                   ),
+                  // 최종 경로: /my/favorites (하단 탭 없이 전체 화면)
+                  GoRoute(
+                    path: 'favorites',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) {
+                      final auth = context.watch<AuthViewModel>();
+                      final member = auth.member;
+                      final guard = context.read<SessionGuard>();
+                      if (member == null || guard.accountId != member.email) {
+                        return _MemberPending(auth: auth);
+                      }
+                      return ChangeNotifierProvider<FavoritesViewModel>(
+                        // 계정·세션이 바뀌면 이전 사용자의 즐겨찾기 ViewModel을 버리고 새로 만듦
+                        key: ValueKey('${member.email}:${guard.generation}'),
+                        create: (context) => FavoritesViewModel(
+                          favoriteApi: context.read<FavoriteApiService>(),
+                          movieService: context.read<TmdbMovieService>(),
+                          sessionGuard: guard,
+                          accountId: member.email,
+                        ),
+                        child: const FavoritesScreen(),
+                      );
+                    },
+                  ),
                   // 최종 경로: /my/ratings
                   GoRoute(
                     path: 'ratings',
@@ -217,6 +247,17 @@ class AppRouter {
         ],
       ),
 
+      // 영화 검색 (탭 바깥, 전체 화면). /movies/:movieId와 겹치지 않게 별도 경로
+      GoRoute(
+        path: '/search',
+        builder: (context, state) =>
+            ChangeNotifierProvider<PagedMoviesViewModel>(
+              create: (context) =>
+                  PagedMoviesViewModel(context.read<TmdbMovieService>()),
+              child: const MovieSearchScreen(),
+            ),
+      ),
+
       // 상세 (탭 바깥, 전체 화면)
       GoRoute(
         path: '/movies/:movieId',
@@ -228,11 +269,30 @@ class AppRouter {
             );
           }
           final extra = state.extra;
-          return MovieDetailLoader(
-            movieId: id,
-            initialMovie: extra is TmdbMovieDto && extra.id == id
-                ? extra
-                : null,
+          final auth = context.watch<AuthViewModel>();
+          final member = auth.member;
+          final guard = context.read<SessionGuard>();
+
+          // 내 정보가 준비되고 현재 세션과 일치할 때까지 로딩을 보여 줍니다.
+          if (member == null || guard.accountId != member.email) {
+            return _MemberPending(auth: auth);
+          }
+
+          return ChangeNotifierProvider<FavoriteDetailViewModel>(
+            // 계정이나 세션이 바뀌면 이전 사용자의 ViewModel을 버리고 새로 만듭니다.
+            key: ValueKey('${member.email}:${guard.generation}'),
+            create: (_) => FavoriteDetailViewModel(
+              movieId: id,
+              favoriteApi: context.read<FavoriteApiService>(),
+              sessionGuard: guard,
+              accountId: member.email,
+            ),
+            child: MovieDetailLoader(
+              movieId: id,
+              initialMovie: extra is TmdbMovieDto && extra.id == id
+                  ? extra
+                  : null,
+            ),
           );
         },
       ),
@@ -257,5 +317,41 @@ class AppRouter {
       path: '/movies',
       queryParameters: {'genres': genreIds.join(',')},
     ).toString();
+  }
+}
+
+/// 내 정보(member)가 아직 없을 때: 로딩 → 실패하면 [다시 시도]
+/// (주소로 상세에 바로 들어와 MainScreen의 loadMember()를 거치지 않은 경우도 여기서 불러옴)
+class _MemberPending extends StatefulWidget {
+  const _MemberPending({required this.auth});
+  final AuthViewModel auth;
+
+  @override
+  State<_MemberPending> createState() => _MemberPendingState();
+}
+
+class _MemberPendingState extends State<_MemberPending> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.auth.loadMember(); // 이미 있거나 불러오는 중이면 아무것도 안 함
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final failed = widget.auth.memberStatus == MemberLoadStatus.error;
+    return Scaffold(
+      appBar: AppBar(),
+      body: Center(
+        child: failed
+            ? MovieLogButton(
+                label: '다시 시도',
+                onPressed: () => widget.auth.loadMember(force: true),
+              )
+            : const CircularProgressIndicator(),
+      ),
+    );
   }
 }

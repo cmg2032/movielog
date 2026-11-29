@@ -16,16 +16,33 @@ class AuthInterceptor extends Interceptor {
   AuthInterceptor(this._storage);
   final TokenStorage _storage;
 
-  /// MovieLog 서버(baseUrl과 같은 호스트)의 보호 경로인지
-  /// - 내 정보: /v7/members/me, 내 평점 목록: /v7/members/me/ratings
-  /// - 평점 등록/수정/삭제: /v7/ratings, /v7/ratings/{id}
+  /// 보호 요청(JWT를 붙일 요청)인지 판단합니다.
+  /// - MovieLog 서버가 아닌 곳(TMDB 등)에는 JWT를 붙이지 않습니다.
+  ///   명세는 workbook.devnoco.com을 직접 비교하지만, 이 프로젝트는 로컬 서버를 쓰므로
+  ///   baseUrl(.env의 MOVIELOG_BASE_URL)과 같은 호스트인지로 판단합니다.
+  /// - 로그인·회원가입·중복 확인·유저별 평점 조회는 보호 요청이 아닙니다.
   bool _isProtected(RequestOptions options) {
+    if (options.uri.host != Uri.parse(options.baseUrl).host) return false;
     final path = options.uri.path;
-    return options.uri.host == Uri.parse(options.baseUrl).host &&
-        (path == '/v7/members/me' ||
-            path.startsWith('/v7/members/me/') ||
-            path == '/v7/ratings' ||
-            path.startsWith('/v7/ratings/'));
+    final method = options.method.toUpperCase();
+
+    // 8주차 보호 경로(/v8): 내 정보 조회·수정, 평점 등록·수정·삭제
+    // /v8/members/me/ratings는 로컬 서버에 추가한 내 평점 목록입니다.
+    final w8Protected =
+        path == '/v8/members/me' ||
+        path.startsWith('/v8/members/me/') ||
+        path == '/v8/ratings' ||
+        path.startsWith('/v8/ratings/');
+
+    // 즐겨찾기: 등록(POST)·목록(GET) / 여부 조회(GET)·해제(DELETE)
+    final favorites =
+        (path == '/v8/favorites' && (method == 'GET' || method == 'POST')) ||
+        (RegExp(r'^/v8/favorites/[1-9]\d*$').hasMatch(path) &&
+            (method == 'GET' || method == 'DELETE'));
+    // 영화 기록 저장(Challenge에서만 사용)
+    final movieRecord = path == '/v8/movie-records' && method == 'POST';
+
+    return w8Protected || favorites || movieRecord;
   }
 
   @override

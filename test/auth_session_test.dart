@@ -79,7 +79,7 @@ class FailingWriteStorage extends MemoryTokenStorage {
 }
 
 DioException authError(String code) {
-  final options = RequestOptions(path: '/v7/members/me');
+  final options = RequestOptions(path: '/v8/members/me');
   return DioException(
     requestOptions: options,
     response: Response(
@@ -141,7 +141,7 @@ void main() {
 
     test('네트워크 실패면 토큰을 지우지 않고 retryRequired', () async {
       final storage = MemoryTokenStorage('saved');
-      final options = RequestOptions(path: '/v7/members/me');
+      final options = RequestOptions(path: '/v8/members/me');
       final vm = AuthViewModel(
         AuthApiService(Dio()),
         FakeMemberApi(
@@ -242,7 +242,7 @@ void main() {
     });
 
     test('AUTH401_1이면 signedOut + 입력 확인 문구, 만료 안내 없음', () async {
-      final options = RequestOptions(path: '/v7/auth/login');
+      final options = RequestOptions(path: '/v8/auth/login');
       final vm = AuthViewModel(
         FakeAuthApi(
           error: DioException(
@@ -267,7 +267,7 @@ void main() {
       final vm = AuthViewModel(
         FakeAuthApi(
           error: DioException(
-            requestOptions: RequestOptions(path: '/v7/auth/login'),
+            requestOptions: RequestOptions(path: '/v8/auth/login'),
             type: DioExceptionType.connectionError,
           ),
         ),
@@ -361,7 +361,7 @@ void main() {
       final vm = await loggedIn(
         FakeMemberApi(
           error: DioException(
-            requestOptions: RequestOptions(path: '/v7/members/me'),
+            requestOptions: RequestOptions(path: '/v8/members/me'),
             type: DioExceptionType.connectionError,
           ),
         ),

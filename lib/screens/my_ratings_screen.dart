@@ -308,7 +308,8 @@ Future<void> onEditPressed(BuildContext context, RatingDto rating) async {
     builder: (_) => RatingDialog(
       initialScore: rating.score,
       initialComment: rating.comment, // null이면 TextField가 빈 칸으로 시작합니다.
-      onSubmit: (score, comment) =>
+      // 평점 수정은 기존 PATCH 그대로 (즐겨찾기 체크박스 없음)
+      onSubmit: (score, comment, _) =>
           context.read<MyRatingsViewModel>().updateRating(
             ratingId: rating.ratingId,
             score: score,

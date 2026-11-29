@@ -8,10 +8,10 @@ class AuthApiService {
   AuthApiService(this._dio);
   final Dio _dio;
 
-  /// 로그인: POST /v7/auth/login → result { nickname, accessToken }
+  /// 로그인: POST /v8/auth/login → result { nickname, accessToken }
   /// 실패 시 DioException (401 AUTH401_1 등) → 뷰모델에서 처리
   Future<LoginResult> login(LoginRequest request) async {
-    final response = await _dio.post('/v7/auth/login', data: request.toJson());
+    final response = await _dio.post('/v8/auth/login', data: request.toJson());
     final data = response.data;
     if (data is! Map<String, dynamic>) {
       throw StateError('로그인 응답 형식이 올바르지 않습니다.');

@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 DioException error401(String code) {
-  final options = RequestOptions(path: '/v7');
+  final options = RequestOptions(path: '/v8');
   return DioException(
     requestOptions: options,
     response: Response(

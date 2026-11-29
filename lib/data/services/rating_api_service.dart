@@ -29,7 +29,7 @@ List<RatingDto> parseRatingList(Object? data) {
       .toList();
 }
 
-/// MovieLog 평점 API (v7)
+/// MovieLog 평점 API (v8, 계약은 v7과 같음)
 /// - 공개 Client: 유저별 평점 조회 / 보호 Client(AuthInterceptor): 내 평점, 등록·수정·삭제
 /// - 사용자 식별은 Authorization 헤더의 토큰으로 합니다.
 /// - 등록·수정·삭제에는 memberId를 보내지 않습니다 (토큰으로 식별).
@@ -38,28 +38,28 @@ class RatingApiService {
   final Dio _publicDio; // 토큰 없음
   final Dio _authDio; // AuthInterceptor 등록
 
-  /// 유저별 평점 목록 (공개): GET /v7/members/{memberId}/ratings
+  /// 유저별 평점 목록 (공개): GET /v8/members/{memberId}/ratings
   /// 로그인 없이 호출 가능. 의도가 드러나도록 공개 Client(토큰 없음)로 보냅니다.
   Future<List<RatingDto>> fetchMemberRatings(int memberId) async {
-    final response = await _publicDio.get('/v7/members/$memberId/ratings');
+    final response = await _publicDio.get('/v8/members/$memberId/ratings');
     return parseRatingList(response.data);
   }
 
-  /// 내가 남긴 평점 목록 (보호): GET /v7/members/me/ratings
-  /// v7 로그인·내 정보 응답에 memberId가 없어서, 공개 조회 대신 토큰으로 '나'를 식별하는 경로를 씁니다.
-  /// (로컬 서버에 추가한 경로 / AuthInterceptor 보호 경로 /v7/members/me/... 에 포함)
+  /// 내가 남긴 평점 목록 (보호): GET /v8/members/me/ratings
+  /// v7·v8 로그인·내 정보 응답에 memberId가 없어서, 공개 조회 대신 토큰으로 '나'를 식별하는 경로를 씁니다.
+  /// (로컬 서버에 추가한 경로 / AuthInterceptor 보호 경로 /v8/members/me/... 에 포함)
   Future<List<RatingDto>> fetchMyRatings() async {
-    final response = await _authDio.get('/v7/members/me/ratings');
+    final response = await _authDio.get('/v8/members/me/ratings');
     return parseRatingList(response.data);
   }
 
-  /// 평점 등록 (보호): POST /v7/ratings → result = Rating 객체
+  /// 평점 등록 (보호): POST /v8/ratings → result = Rating 객체
   Future<RatingDto> createRating(CreateRatingRequest request) async {
-    final response = await _authDio.post('/v7/ratings', data: request.toJson());
+    final response = await _authDio.post('/v8/ratings', data: request.toJson());
     return parseRatingResult(response.data);
   }
 
-  /// 평점 수정 (보호): PATCH /v7/ratings/{ratingId} → result = Rating 객체
+  /// 평점 수정 (보호): PATCH /v8/ratings/{ratingId} → result = Rating 객체
   /// PATCH는 부분 수정이 아니라 전체 교체입니다. comment를 생략하면 null로 전달되어
   /// 기존 후기가 지워지므로, Dialog에 기존 score·comment를 채워 항상 두 값을 함께 보냅니다.
   /// 없는 ratingId면 RATING404_1
@@ -69,15 +69,15 @@ class RatingApiService {
     String? comment,
   }) async {
     final response = await _authDio.patch(
-      '/v7/ratings/$ratingId',
+      '/v8/ratings/$ratingId',
       data: {'score': score, 'comment': comment},
     );
     return parseRatingResult(response.data);
   }
 
-  /// 평점 삭제 (보호): DELETE /v7/ratings/{ratingId} → 204가 아니라 result가 null인 200
+  /// 평점 삭제 (보호): DELETE /v8/ratings/{ratingId} → 204가 아니라 result가 null인 200
   Future<void> deleteRating(int ratingId) async {
-    final response = await _authDio.delete('/v7/ratings/$ratingId');
+    final response = await _authDio.delete('/v8/ratings/$ratingId');
     if (response.statusCode != 200) throw StateError('예상하지 못한 삭제 응답');
   }
 }

@@ -47,6 +47,23 @@ class TmdbMovieService {
     return TmdbMoviePageDto.fromJson(response.data as Map<String, dynamic>);
   }
 
+  /// 제목 검색 (영화 검색 화면). page 단위로 이어서 불러옴
+  Future<TmdbMoviePageDto> searchMovies({
+    required String query,
+    required int page,
+  }) async {
+    final response = await _dio.get(
+      '/search/movie',
+      queryParameters: {
+        'language': 'ko-KR',
+        'query': query,
+        'page': page,
+        'include_adult': false,
+      },
+    );
+    return TmdbMoviePageDto.fromJson(response.data as Map<String, dynamic>);
+  }
+
   /// 장르 목록
   Future<List<TmdbGenreDto>> fetchGenres() async {
     final response = await _dio.get(

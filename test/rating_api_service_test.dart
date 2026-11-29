@@ -60,7 +60,7 @@ void main() {
       final (api, public, auth) = service([ratingJson]);
       final list = await api.fetchMemberRatings(7);
       expect(list.single.ratingId, 10);
-      expect(public.requests.single.path, '/v7/members/7/ratings');
+      expect(public.requests.single.path, '/v8/members/7/ratings');
       expect(auth.requests, isEmpty);
     });
 
@@ -76,9 +76,9 @@ void main() {
       await api.deleteRating(10);
       expect(public.requests, isEmpty);
       expect(auth.requests.map((r) => '${r.method} ${r.path}'), [
-        'POST /v7/ratings',
-        'PATCH /v7/ratings/10',
-        'DELETE /v7/ratings/10',
+        'POST /v8/ratings',
+        'PATCH /v8/ratings/10',
+        'DELETE /v8/ratings/10',
       ]);
     });
 

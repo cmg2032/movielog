@@ -25,16 +25,16 @@ TMDB 영화 정보와 MovieLog 워크북 서버(v7)를 연결한 영화 평점 �
 | 403 (`RATING403_1`), 409 | 안내만, 로그인 유지 |
 | 네트워크 실패 | 토큰 삭제·로그아웃 없음. 앱 시작이면 Splash 재시도, 그 외 재시도 버튼·안내 |
 
-- 앱 재시작: 저장된 토큰 → `GET /v7/members/me` 성공 뒤에만 `signedIn`(홈 이동)
+- 앱 재시작: 저장된 토큰 → `GET /v8/members/me` 성공 뒤에만 `signedIn`(홈 이동)
 - 신규 로그인: 토큰 저장 → `signedIn` → `MainScreen`이 `loadMember()`로 내 정보 조회
 - `sessionVersion`으로 로그아웃·회원 전환 뒤 늦게 도착한 이전 응답을 무시합니다.
 
 ### 알려진 한계: 내 평점 전체 복원
 
-- v7 로그인 응답(`nickname`, `accessToken`)과 `GET /v7/members/me`(`email`, `nickname`, `createdAt`)에는 **memberId가 없습니다.** JWT payload에서 memberId를 꺼내 쓰지도 않습니다.
-- 워크북 v7에는 **토큰으로 내 평점 전체를 조회하는 API가 없고**, 유저별 평점 조회는 memberId가 필요한 공개 API(`GET /v7/members/{memberId}/ratings`)뿐입니다.
+- v7 로그인 응답(`nickname`, `accessToken`)과 `GET /v8/members/me`(`email`, `nickname`, `createdAt`)에는 **memberId가 없습니다.** JWT payload에서 memberId를 꺼내 쓰지도 않습니다.
+- 워크북 v7에는 **토큰으로 내 평점 전체를 조회하는 API가 없고**, 유저별 평점 조회는 memberId가 필요한 공개 API(`GET /v8/members/{memberId}/ratings`)뿐입니다.
 - 따라서 워크북 계약만으로는 앱 재시작·재로그인 후 "내가 등록한 평점" 전체를 복원할 수 없습니다.
-- 이 프로젝트는 로컬 NestJS 서버에 `GET /v7/members/me/ratings`(AuthGuard, 토큰의 memberId로 조회)를 추가해 이 화면을 구현했습니다. **워크북 서버(`workbook.devnoco.com`)로 바꾸면 이 경로가 없어 내 평점 목록이 동작하지 않습니다.**
+- 이 프로젝트는 로컬 NestJS 서버에 `GET /v8/members/me/ratings`(AuthGuard, 토큰의 memberId로 조회)를 추가해 이 화면을 구현했습니다. **워크북 서버(`workbook.devnoco.com`)로 바꾸면 이 경로가 없어 내 평점 목록이 동작하지 않습니다.**
 - 평점은 `movieId`(TMDB id)로 TMDB 영화 정보를 연결하며, TMDB에서 찾지 못한 영화는 제목·포스터 대신 placeholder로 표시합니다.
 
 ### 실행 환경
