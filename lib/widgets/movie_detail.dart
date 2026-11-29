@@ -23,10 +23,18 @@ class MovieDetailPoster extends StatelessWidget {
 }
 
 class MovieInfo extends StatelessWidget {
-  const MovieInfo({super.key, required this.movie, this.myRating});
+  const MovieInfo({
+    super.key,
+    required this.movie,
+    this.myRating,
+    this.trailing,
+  });
 
   final Movie movie;
   final double? myRating;
+
+  /// 제목·정보 텍스트 오른쪽에 둘 위젯 (예: 즐겨찾기 버튼)
+  final Widget? trailing;
 
   // 비어 있는 값은 빼고 표시 (예: "2008 • 액션/범죄 • 152분", TMDB면 "2008 • 액션/범죄")
   String get _subtitle {
@@ -43,18 +51,31 @@ class MovieInfo extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          movie.title,
-          style: const TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.w600,
-            color: AppColors.black,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          _subtitle,
-          style: const TextStyle(fontSize: 14, color: AppColors.gray),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    movie.title,
+                    style: const TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.black,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    _subtitle,
+                    style: const TextStyle(fontSize: 14, color: AppColors.gray),
+                  ),
+                ],
+              ),
+            ),
+            if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+          ],
         ),
         const SizedBox(height: 14),
         Row(
@@ -127,15 +148,11 @@ class TagChip extends StatelessWidget {
 class MovieActionBar extends StatelessWidget {
   const MovieActionBar({
     super.key,
-    required this.isFavorite,
     required this.hasRating,
-    required this.onFavorite,
     required this.onRate,
   });
 
-  final bool isFavorite;
   final bool hasRating;
-  final VoidCallback onFavorite;
   final VoidCallback onRate;
 
   @override
@@ -149,25 +166,9 @@ class MovieActionBar extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          // 즐겨찾기는 제목 옆 북마크로 옮겼으므로 평점 버튼이 전체 너비를 사용
           child: Row(
             children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: onFavorite,
-                  icon: Icon(
-                    isFavorite ? Icons.bookmark : Icons.bookmark_border,
-                    size: 20,
-                  ),
-                  label: const Text('즐겨찾기'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.violet,
-                    side: const BorderSide(color: AppColors.violet),
-                    minimumSize: const Size(0, 48),
-                    shape: const StadiumBorder(),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: ElevatedButton.icon(
                   onPressed: onRate,

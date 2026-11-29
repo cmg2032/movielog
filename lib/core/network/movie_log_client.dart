@@ -7,7 +7,7 @@ import 'api_error.dart';
 import 'auth_interceptor.dart';
 
 /// MovieLog 서버 Client (TMDB Client와 분리, 서로 합치지 않음)
-/// - baseUrl은 .env의 MOVIELOG_BASE_URL (/v7는 넣지 않기: 서비스 코드가 /v7/... 로 붙임)
+/// - baseUrl은 .env의 MOVIELOG_BASE_URL (/v8는 넣지 않기: 서비스 코드가 /v8/... 로 붙임)
 /// - 요청·토큰을 로그로 남기지 않습니다.
 BaseOptions _movieLogOptions() {
   return BaseOptions(

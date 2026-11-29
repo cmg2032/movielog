@@ -1,6 +1,6 @@
 import '../../models/common_response.dart';
 
-/// 내 정보: GET /v7/members/me → result { email, nickname, createdAt }
+/// 내 정보: GET /v8/members/me → result { email, nickname, createdAt }
 /// MemberApiService.fetchMe()가 반환하고 AuthViewModel.member가 보관합니다.
 class MemberInfo {
   const MemberInfo({

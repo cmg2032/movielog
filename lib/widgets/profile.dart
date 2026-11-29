@@ -12,7 +12,7 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // v7 GET me 응답(이메일·닉네임·가입일) 표시 (ProfileScreen이 member가 있을 때만 그림)
+    // v8 GET me 응답(이메일·닉네임·가입일) 표시 (ProfileScreen이 member가 있을 때만 그림)
     // 프로필 수정 후 AuthViewModel.member가 바뀌면 바로 새 값으로 보임
     final member = context.watch<AuthViewModel>().member;
     if (member == null) return const SizedBox.shrink();

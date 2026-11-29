@@ -42,7 +42,7 @@ class FakeMemberApi extends MemberApiService {
 }
 
 DioException serverError(int status, String code, [String message = 'x']) {
-  final options = RequestOptions(path: '/v7/members/me');
+  final options = RequestOptions(path: '/v8/members/me');
   return DioException(
     requestOptions: options,
     response: Response(
@@ -116,7 +116,7 @@ void main() {
   test('네트워크 실패면 SnackBar 문구, 로그아웃하지 않음', () async {
     final (auth, vm, _) = await setUpEdit(
       updateError: DioException(
-        requestOptions: RequestOptions(path: '/v7/members/me'),
+        requestOptions: RequestOptions(path: '/v8/members/me'),
         type: DioExceptionType.connectionError,
       ),
     );

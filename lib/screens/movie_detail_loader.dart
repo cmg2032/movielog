@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../data/services/movie_record_api_service.dart';
 import '../data/services/rating_api_service.dart';
 import '../data/services/tmdb_movie_service.dart';
 import '../models/tmdb_movie_dto.dart';
@@ -49,6 +50,7 @@ class _MovieDetailLoaderState extends State<MovieDetailLoader> {
             context.read<RatingApiService>(),
             context.read<AuthViewModel>(),
             snapshot.data!,
+            movieRecordService: context.read<MovieRecordApiService>(),
           ),
           child: const MovieDetailScreen(),
         );

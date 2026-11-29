@@ -47,12 +47,12 @@ void main() {
   test('보호 경로에만 Bearer 토큰을 붙임', () async {
     final (dio, adapter) = authClient(MemoryTokenStorage('jwt'));
 
-    await dio.get('/v7/members/me');
-    await dio.get('/v7/members/me/ratings');
-    await dio.post('/v7/ratings');
-    await dio.delete('/v7/ratings/3');
-    await dio.get('/v7/members/nickname/teemo'); // 공개: 중복 체크
-    await dio.post('/v7/auth/login'); // 공개: 로그인
+    await dio.get('/v8/members/me');
+    await dio.get('/v8/members/me/ratings');
+    await dio.post('/v8/ratings');
+    await dio.delete('/v8/ratings/3');
+    await dio.get('/v8/members/nickname/teemo'); // 공개: 중복 체크
+    await dio.post('/v8/auth/login'); // 공개: 로그인
 
     final auth = adapter.requests.map((r) => r.headers['Authorization']);
     expect(auth.take(4), everyElement('Bearer jwt'));
@@ -61,14 +61,14 @@ void main() {
 
   test('다른 호스트로 가는 요청에는 토큰을 붙이지 않음', () async {
     final (dio, adapter) = authClient(MemoryTokenStorage('jwt'));
-    await dio.get('https://api.themoviedb.org/v7/ratings');
+    await dio.get('https://api.themoviedb.org/v8/ratings');
     expect(adapter.requests.single.headers['Authorization'], isNull);
   });
 
   test('토큰이 없으면 헤더 없이 보내고, 이전 요청의 토큰을 재사용하지 않음', () async {
     final (dio, adapter) = authClient(MemoryTokenStorage());
     await dio.get(
-      '/v7/members/me',
+      '/v8/members/me',
       options: Options(headers: {'Authorization': 'Bearer old'}),
     );
     expect(adapter.requests.single.headers['Authorization'], isNull);
@@ -77,7 +77,7 @@ void main() {
   test('저장소 읽기 실패는 요청을 보내지 않고 저장소 오류로 거절', () async {
     final (dio, adapter) = authClient(ThrowingReadStorage());
     try {
-      await dio.get('/v7/members/me');
+      await dio.get('/v8/members/me');
       fail('요청이 거절되어야 합니다');
     } on DioException catch (e) {
       expect(isTokenStorageError(e), isTrue);

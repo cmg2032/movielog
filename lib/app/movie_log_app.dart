@@ -7,7 +7,11 @@ import 'package:provider/provider.dart';
 
 import '../core/network/tmdb_client.dart';
 import '../core/network/movie_log_client.dart';
+import '../core/session/auth_session_bridge.dart';
+import '../core/session/session_guard.dart';
 import '../data/services/auth_api_service.dart';
+import '../data/services/favorite_api_service.dart';
+import '../data/services/movie_record_api_service.dart';
 import '../data/services/member_api_service.dart';
 import '../data/services/member_check_service.dart';
 import '../data/services/rating_api_service.dart';
@@ -57,6 +61,13 @@ class _MovieLogAppState extends State<MovieLogApp> {
     _publicClient,
     _authClient,
   );
+  // 즐겨찾기는 전부 JWT 보호 요청 (memberId 없이 토큰으로 사용자 구분)
+  late final FavoriteApiService _favoriteApiService = FavoriteApiService(
+    _authClient,
+  );
+  // Challenge: 평점·즐겨찾기 통합 저장 (보호 요청)
+  late final MovieRecordApiService _movieRecordApiService =
+      MovieRecordApiService(_authClient);
 
   // Service를 생성자로 주입받는 ViewModel
   late final AuthViewModel _auth = AuthViewModel(
@@ -88,8 +99,29 @@ class _MovieLogAppState extends State<MovieLogApp> {
         // 보호 Client (RatingApiService는 공개 조회용 Client도 함께 받음)
         Provider<MemberApiService>.value(value: _memberApiService),
         Provider<RatingApiService>.value(value: _ratingApiService),
+        Provider<FavoriteApiService>.value(value: _favoriteApiService),
+        Provider<MovieRecordApiService>.value(value: _movieRecordApiService),
         // Service를 주입받는 ViewModel
         ChangeNotifierProvider<AuthViewModel>.value(value: _auth),
+        // 세션 판정: AuthViewModel의 sessionVersion·검증된 email을 SessionGuard에 전달
+        // (앱 시작부터 세션 변화를 따라가도록 바로 생성)
+        Provider<AuthSessionBridge>(
+          lazy: false,
+          create: (context) {
+            final auth = context.read<AuthViewModel>();
+            return AuthSessionBridge(
+              authSignals: auth,
+              sessionVersion: () => auth.sessionVersion,
+              verifiedEmail: () => auth.status == AuthStatus.signedIn
+                  ? auth.member?.email
+                  : null,
+            );
+          },
+          dispose: (_, bridge) => bridge.dispose(),
+        ),
+        Provider<SessionGuard>(
+          create: (context) => context.read<AuthSessionBridge>().guard,
+        ),
       ],
       // providers는 그대로 두고 child만 Router 호스트로 교체
       child: const _MovieLogRouterApp(),

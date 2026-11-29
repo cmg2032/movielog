@@ -30,7 +30,7 @@ class FakeMemberApi extends MemberApiService {
   Future<MemberInfo> fetchMe() async {
     if (fail) {
       throw DioException(
-        requestOptions: RequestOptions(path: '/v7/members/me'),
+        requestOptions: RequestOptions(path: '/v8/members/me'),
         type: DioExceptionType.connectionError,
       );
     }
