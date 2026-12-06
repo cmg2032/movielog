@@ -49,3 +49,9 @@ app.*.map.json
 # TMDB 환경변수
 .env
   *.tsbuildinfo
+# Android release 서명 (keystore·비밀번호는 절대 커밋하지 않음)
+android/key.properties
+*.jks
+*.keystore
+# Android 빌드 산출물
+android/build/
