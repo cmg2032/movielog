@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../core/session/session_guard.dart';
+import '../data/services/app_info_service.dart';
 import '../data/services/auth_api_service.dart';
 import '../data/services/favorite_api_service.dart';
 import '../data/services/member_api_service.dart';
@@ -10,6 +11,7 @@ import '../data/services/member_check_service.dart';
 import '../data/services/rating_api_service.dart';
 import '../data/services/tmdb_movie_service.dart';
 import '../models/tmdb_movie_dto.dart';
+import '../screens/about_screen.dart';
 import '../screens/edit_profile_screen.dart';
 import '../screens/favorites_screen.dart';
 import '../screens/movie_search_screen.dart';
@@ -23,6 +25,7 @@ import '../screens/profile_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/splash_screen.dart';
 import '../widgets/movielog_button.dart';
+import '../view_models/about_view_model.dart';
 import '../view_models/movie_home_view_model.dart';
 import '../view_models/favorites_view_model.dart';
 import '../view_models/paged_movies_view_model.dart';
@@ -179,6 +182,15 @@ class AppRouter {
                         child: const EditProfileScreen(),
                       );
                     },
+                  ),
+                  // 최종 경로: /my/about (앱 정보, 하단 탭 없이 전체 화면)
+                  GoRoute(
+                    path: 'about',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => ChangeNotifierProvider(
+                      create: (_) => AboutViewModel(AppInfoService())..load(),
+                      child: const AboutScreen(),
+                    ),
                   ),
                   // 최종 경로: /my/favorites (하단 탭 없이 전체 화면)
                   GoRoute(

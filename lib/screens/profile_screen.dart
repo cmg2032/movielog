@@ -7,6 +7,7 @@ import '../view_models/auth_view_model.dart';
 import '../widgets/common_app_bar.dart';
 import '../widgets/movielog_button.dart';
 import '../widgets/profile.dart';
+import 'about_screen.dart';
 
 // ─────────────────────────────────────────────
 // 마이페이지 (/my)
@@ -55,6 +56,14 @@ class ProfileScreen extends StatelessWidget {
         title: '내 프로필',
         centerTitle: false,
         actions: [
+          // 앱 정보 진입점: 로그아웃 버튼 왼쪽
+          IconButton(
+            tooltip: '앱 정보',
+            color: AppColors.violet,
+            iconSize: 26,
+            icon: const Icon(Icons.info_outline),
+            onPressed: () => context.push(AboutScreen.routePath),
+          ),
           // 로그아웃: 토큰과 member를 지우고, Router가 /login으로 보냄
           TextButton(
             onPressed: () {
@@ -64,7 +73,10 @@ class ProfileScreen extends StatelessWidget {
                 ..showSnackBar(const SnackBar(content: Text('로그아웃했습니다.')));
             },
             style: TextButton.styleFrom(foregroundColor: AppColors.violet),
-            child: const Text('로그아웃', style: TextStyle(fontSize: 13)),
+            child: const Text(
+              '로그아웃',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
           ),
           const SizedBox(width: 4),
         ],
@@ -89,11 +101,11 @@ class ProfileBody extends StatelessWidget {
           EditProfileButton(),
           SizedBox(height: 32),
           ProfileStats(),
-          SizedBox(height: 24),
+          SizedBox(height: 26),
           MyRatingsEntry(), // 「내가 등록한 평점」 진입 행
-          SizedBox(height: 12),
+          SizedBox(height: 8),
           MyFavoritesEntry(), // 「내 즐겨찾기」 진입 행 (평점 행 아래)
-          SizedBox(height: 32),
+          SizedBox(height: 30),
           Align(alignment: Alignment.centerLeft, child: FavoriteGenres()),
         ],
       ),
@@ -106,8 +118,15 @@ class MyRatingsEntry extends StatelessWidget {
   const MyRatingsEntry({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      _EntryRow(title: '내가 등록한 평점', onTap: () => context.push('/my/ratings'));
+  Widget build(BuildContext context) => _EntryRow(
+    title: '내가 등록한 평점',
+    onTap: () => context.push('/my/ratings'),
+    // 시안: 보라 테두리, 높이 64
+    borderColor: AppColors.lightViolet,
+    borderWidth: 2,
+    padding: const EdgeInsets.fromLTRB(20, 18, 8, 18),
+    chevronSize: 28,
+  );
 }
 
 /// 마이페이지 → 내 즐겨찾기 진입 행
@@ -115,28 +134,46 @@ class MyFavoritesEntry extends StatelessWidget {
   const MyFavoritesEntry({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      _EntryRow(title: '내 즐겨찾기', onTap: () => context.push('/my/favorites'));
+  Widget build(BuildContext context) => _EntryRow(
+    title: '내 즐겨찾기',
+    onTap: () => context.push('/my/favorites'),
+    // 시안: 회색 테두리, 높이 54
+    borderColor: AppColors.outline,
+    borderWidth: 1,
+    padding: const EdgeInsets.fromLTRB(16, 15, 8, 15),
+    chevronSize: 24,
+  );
 }
 
 class _EntryRow extends StatelessWidget {
-  const _EntryRow({required this.title, required this.onTap});
+  const _EntryRow({
+    required this.title,
+    required this.onTap,
+    required this.borderColor,
+    required this.borderWidth,
+    required this.padding,
+    required this.chevronSize,
+  });
   final String title;
   final VoidCallback onTap;
+  final Color borderColor;
+  final double borderWidth;
+  final EdgeInsets padding;
+  final double chevronSize;
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.lightViolet, width: 1.5),
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: borderColor, width: borderWidth),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+          padding: padding,
           child: Row(
             children: [
               Expanded(
@@ -149,9 +186,9 @@ class _EntryRow extends StatelessWidget {
                   ),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right,
-                size: 28,
+                size: chevronSize,
                 color: AppColors.violet,
               ),
             ],

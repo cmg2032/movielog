@@ -47,7 +47,7 @@ class ProfileHeader extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           member.email,
-          style: const TextStyle(fontSize: 14, color: AppColors.gray),
+          style: const TextStyle(fontSize: 13, color: AppColors.gray),
         ),
       ],
     );
@@ -66,17 +66,20 @@ class ProfileStats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 시안: 화면 좌우 16 여백 안에 카드 3개, 카드 사이 8
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: profileStats.map((stat) {
-        return Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: StatItem(label: stat.label, value: stat.value),
+      children: [
+        for (var i = 0; i < profileStats.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: StatItem(
+              label: profileStats[i].label,
+              value: profileStats[i].value,
+            ),
           ),
-        );
-      }).toList(),
+        ],
+      ],
     );
   }
 }
@@ -102,7 +105,22 @@ class FavoriteGenres extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: favoriteGenres.map((genre) {
-            return Chip(label: Text(genre));
+            // 시안: 높이 33의 연보라 알약 모양
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+              decoration: BoxDecoration(
+                color: AppColors.lightViolet,
+                borderRadius: BorderRadius.circular(40),
+              ),
+              child: Text(
+                genre,
+                style: AppTextStyles.bodySmall.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.violet,
+                ),
+              ),
+            );
           }).toList(),
         ),
       ],
@@ -119,23 +137,24 @@ class EditProfileButton extends StatelessWidget {
     final hasMember = context.select<AuthViewModel, bool>(
       (a) => a.member != null,
     );
+    // 시안: 128×40, 보라 테두리, 그림자 없음
     return SizedBox(
-      width: 160,
-      child: ElevatedButton(
+      width: 128,
+      height: 40,
+      child: OutlinedButton(
         onPressed: hasMember ? () => context.push('/my/profile/edit') : null,
-        style: ElevatedButton.styleFrom(
+        style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.violet,
           backgroundColor: AppColors.white,
-          minimumSize: const Size(0, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          side: BorderSide(color: AppColors.violet, width: 1),
+          padding: EdgeInsets.zero,
+          side: const BorderSide(color: AppColors.violet, width: 1),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
         ),
         child: const Text(
           '프로필 수정',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -151,16 +170,22 @@ class StatItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      // 시안: 높이 86, 배경은 화면과 같은 색 + 연보라 테두리
+      padding: const EdgeInsets.fromLTRB(8, 18, 8, 14),
       decoration: BoxDecoration(
-        color: AppColors.lightGray,
         border: Border.all(color: AppColors.lightViolet),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         children: [
-          Text(label, style: AppTextStyles.bodySmall),
-          const SizedBox(height: 4),
+          Text(
+            label,
+            style: AppTextStyles.bodySmall.copyWith(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 2),
           Text(
             value,
             style: AppTextStyles.titleLarge.copyWith(
